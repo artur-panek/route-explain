@@ -75,6 +75,8 @@ def _packet_fields(body: str) -> dict[str, Any]:
         protocol = _match(pattern, packet_text)
         if protocol:
             break
+    if protocol == "ipv6-icmp":
+        protocol = "icmpv6"
     if protocol is None:
         for candidate in ("tcp", "udp", "sctp", "icmp", "icmpv6"):
             if re.search(rf"\b{candidate}\b", packet_text):
