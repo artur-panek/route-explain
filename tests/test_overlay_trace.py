@@ -26,6 +26,31 @@ MARK_THREE = (
 )
 
 
+@pytest.mark.parametrize("protocol", ["ipv6-icmp", "icmpv6"])
+def test_native_icmpv6_trace_matches_the_cli_protocol(protocol):
+    # nftables' named-protocol output uses ipv6-icmp for IPv6 next-header 58.
+    raw = (
+        'trace id abc inet filter input packet: iif "eth0" '
+        'ip6 saddr 2001:db8::1 ip6 daddr 2001:db8::2 '
+        f'ip6 nexthdr {protocol} icmpv6 type echo-request'
+    )
+    packet = parse_native_trace_line(raw)
+    mark = parse_native_trace_line(
+        'trace id abc inet filter input verdict continue mark 0x42'
+    )
+    assert packet is not None and mark is not None
+    assert packet["packet"]["protocol"] == "icmpv6"
+    assert packet["raw"] == raw
+    events = [packet, mark]
+    assert filter_flow_trace(
+        events, Flow(destination="2001:db8::2", protocol="icmpv6")
+    ) == events
+    for other in ("icmp", "tcp", "udp"):
+        assert filter_flow_trace(
+            events, Flow(destination="2001:db8::2", protocol=other)
+        ) == []
+
+
 def test_wireguard_allowed_ips_are_explained():
     messages = overlay_evidence(
         "10.70.0.12",
