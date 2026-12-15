@@ -1,5 +1,22 @@
+import socket
+
+import pytest
+
 from route_explain.collect import route_get_args
 from route_explain.model import Flow
+
+
+@pytest.mark.parametrize("fibmatch", [False, True])
+def test_icmpv6_lookup_uses_the_numeric_protocol(fibmatch):
+    flow = Flow(destination="2001:db8::1", protocol="icmpv6")
+
+    args = route_get_args(flow, fibmatch=fibmatch)
+
+    assert args == [
+        "route", "get", *(["fibmatch"] if fibmatch else []),
+        "2001:db8::1", "ipproto", str(socket.IPPROTO_ICMPV6),
+    ]
+    assert flow.protocol == "icmpv6"
 
 
 def test_route_get_args_include_real_flow_selectors():

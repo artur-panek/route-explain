@@ -74,6 +74,9 @@ def route_get_args(flow: Flow, *, fibmatch: bool = False) -> list[str]:
     ):
         protocol = "tcp"
     if protocol is not None:
+        # iproute2's protocol database need not recognize the CLI's ICMPv6 alias.
+        if protocol == "icmpv6":
+            protocol = "58"
         args.extend(["ipproto", protocol])
     if flow.source_port is not None:
         args.extend(["sport", str(flow.source_port)])

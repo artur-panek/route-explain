@@ -4,6 +4,8 @@ All notable user-facing changes are documented here.
 
 ## Unreleased
 
+- pass ICMPv6 to iproute2 as protocol number 58 so lookups work without an `icmpv6` protocol-name alias.
+
 - preserve address prefix lengths, actions and suppressors in RPDB snapshot diffs.
 - detect policy-rule inversion changes in snapshot diffs and retain the native `not` flag in JSON and text output.
 - include port and UID range changes in snapshot diffs and show both bounds in text output.
