@@ -156,4 +156,7 @@ The implementation intentionally deduplicates unchanged mark/iif observations so
 
 ## Protocol selector semantics
 
+The CLI's `icmpv6` selector is passed to iproute2 as protocol number `58`, so
+lookups do not depend on that alias being present in the host protocol database.
+
 Protocol is optional flow evidence. If the operator explicitly supplies `--protocol`, it is passed to the kernel lookup as `ipproto` even when no ports are supplied. If neither protocol nor ports are supplied, route-explain does not invent a protocol and protocol-specific RPDB rules stay indeterminate. Ports without an explicit protocol use TCP as the CLI/programmatic convenience default.
