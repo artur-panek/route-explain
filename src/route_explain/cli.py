@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import ipaddress
 import json
+import math
 import sys
 from typing import Any
 
@@ -341,7 +342,7 @@ def _run_doctor(argv: list[str]) -> int:
 
 def _run_trace(argv: list[str]) -> int:
     args = _trace_parser().parse_args(argv)
-    if args.seconds <= 0 or args.seconds > 60:
+    if not math.isfinite(args.seconds) or not 0 < args.seconds <= 60:
         raise ValueError("--seconds must be greater than 0 and at most 60")
     flow = _flow_from_args(args)
     context = _context_from_args(args)
